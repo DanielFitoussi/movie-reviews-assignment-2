@@ -162,6 +162,10 @@ For the LLM versions Ollama must be running, and the result file also records th
 
 It prints a table of the scores (for `dev` also the mistakes) and saves a JSON file in `evals/results/`. **Whoever writes the prompts must not open `test.json` or the test result files.** The metrics are explained in [docs/decisions.md](docs/decisions.md).
 
+## Comparison report
+
+[docs/report.md](docs/report.md) compares the three analyzer versions on the test set. Version B (`llm-basic`) was chosen for production.
+
 ## Endpoints
 
 | Method | Path | Description | Who can call it |
@@ -198,7 +202,7 @@ The full list is in [docs/decisions.md](docs/decisions.md).
 - **The analysis queue is in memory.** A restart empties it; the server start rule queues the unfinished reviews again.
 - **A very long review may be cut off.** With the LLM versions, Ollama silently drops what doesn't fit in the model's context (8192 tokens, including the prompt), so the analysis may miss part of the text.
 - **Changing the version with Ollama down.** After a change of version, model or prompt, the old analyses are redone at server start. If Ollama isn't available then, they are marked `failed` until a later start succeeds.
-- **No transactions for review stats.** Saving a review and updating the movie's stats are two separate operations. If the server crashed exactly between them, the stats would be off by one review. Transactions in MongoDB need a replica set, and we chose to keep a simple local MongoDB setup.
+- **No transactions for review stats.** Saving a review and updating the movie's stats are two separate operations. If the server crashed exactly between them, the stats would be off by one review. Transactions in MongoDB need a replica set, and I chose to keep a simple local MongoDB setup.
 - **A token keeps its old role.** The role is stored inside the JWT, so if a user's role changes, their existing token keeps the old role until it expires (1 day by default).
 
 ## How it was built

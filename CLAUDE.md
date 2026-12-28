@@ -28,7 +28,7 @@ Design decisions are documented in 'docs/decisions.md' . Read it before working 
 
 The project skeleton is in place: TypeScript, an Express server with `GET /health`, a MongoDB connection through Mongoose, and Jest tests. Movies are done (CRUD + search; writes are admin only). Users and JWT authentication are done (register, login, `authenticate`/`requireAdmin` middleware). Reviews are done (CRUD, movie stats, cascade delete). Swagger documentation is done (`GET /api-docs`). The seed script is done (`npm run seed`). Linting isn't set up yet.
 
-Assignment 2 (automatic review analysis with a local LLM through Ollama) is in progress in this repo. The analysis is connected to the system (background queue, movie summary), with three versions: `rules`, `llm-basic` (Ollama, basic prompt) and `llm-few-shot` (the basic prompt plus examples). Its decisions are in `docs/decisions.md`, under "Review analysis (assignment 2)".
+Assignment 2 (automatic review analysis with a local LLM through Ollama) is in progress in this repo. The analysis is connected to the system (background queue, movie summary), with three versions: `rules`, `llm-basic` (Ollama, basic prompt) and `llm-few-shot` (the basic prompt plus examples). All three versions are built, the test set was run, and the comparison report is `docs/report.md`. Its decisions are in `docs/decisions.md`, under "Review analysis (assignment 2)".
 
 - The code is TypeScript, written with `import`/`export` and compiled as CommonJS (`"type": "commonjs"`, `module: commonjs` in `tsconfig.json`).
 - TypeScript is pinned to `^6`. TypeScript 7 (the native compiler) doesn't expose the JS compiler API that `ts-jest` needs, so don't upgrade it until `ts-jest` supports it.
