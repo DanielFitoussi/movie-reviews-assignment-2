@@ -97,7 +97,17 @@ const analysis: OpenAPIV3.SchemaObject = {
       description: 'The rating clearly contradicts the text.',
       example: false,
     },
-    analyzerVersion: { type: 'string', example: 'rules' },
+    analyzerVersion: { type: 'string', example: 'llm-basic' },
+    llmModel: {
+      type: 'string',
+      description: 'The model used. Absent for "rules".',
+      example: 'qwen2.5:7b',
+    },
+    promptVersion: {
+      type: 'integer',
+      description: 'The version of the prompt. Absent for "rules".',
+      example: 1,
+    },
     analyzedAt: { type: 'string', format: 'date-time', example: '2026-12-28T12:27:05.724Z' },
   },
 };

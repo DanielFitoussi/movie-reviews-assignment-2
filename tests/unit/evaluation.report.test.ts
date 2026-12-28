@@ -1,4 +1,5 @@
-import { buildReport, formatOutput } from '../../src/evaluation/report';
+import { createAnalyzer } from '../../src/analysis/analyzer.factory';
+import { analyzerInfo, buildReport, formatOutput } from '../../src/evaluation/report';
 import { makeAnalysis, makeResult, makeReview } from '../setup/evaluation';
 
 const review = makeReview(
@@ -74,6 +75,23 @@ describe('buildReport', () => {
       actual: { overallSentiment: 'positive', ratingMismatch: false },
     });
     expect(report.runs[0].reviews[1]).toMatchObject({ actual: null });
+  });
+
+  it('records the model, prompt version and options of an LLM version', () => {
+    const info = analyzerInfo(createAnalyzer('llm-basic'));
+    const report = buildReport({ ...meta, version: 'llm-basic', set: 'test', ...info }, runs);
+
+    expect(report).toMatchObject({
+      llmModel: expect.any(String),
+      promptVersion: 1,
+      modelOptions: { temperature: 0.1, num_ctx: 8192, num_predict: 1024 },
+    });
+  });
+
+  it('records no model for rules', () => {
+    const info = analyzerInfo(createAnalyzer('rules'));
+
+    expect(JSON.parse(JSON.stringify(info))).toEqual({});
   });
 
   it.each(['dev', 'test'] as const)('saves no review text for %s', (set) => {

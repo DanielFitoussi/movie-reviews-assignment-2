@@ -55,6 +55,15 @@ Decisions about details the assignment left open on purpose.
 - The model reads the text: aspects, quotes, spoiler and overall sentiment. The code does what can be checked exactly: that each quote appears in the review, whether the rating contradicts the text, and the counts per movie.
 - Each analysis has a status: `pending`, `completed` or `failed`. The movie summary counts only completed analyses and shows how many reviews were analysed.
 - For all versions: an aspect that is named without an opinion counts as `not_mentioned`.
+- Definitions behind the expected answers: plot includes the story, script, dialogue and characters; describing what a movie is about is not a spoiler, only revealing an important plot detail is; with no clear opinion of the movie, the overall sentiment is `mixed`; quotes are copied exactly from the review.
+- For all versions: if a quote doesn't appear in the review, it was invented, so that aspect becomes `not_mentioned` with a null quote. The rest of the analysis is kept. The system and the evaluation use the same function.
+- Version B (`llm-basic`) makes exactly one call to the model per review, returning all the fields, with no retry. A retry would double the time of an already slow call, and would hide failures that the evaluation should show. A failed analysis is tried again at the next server start.
+- The answer is constrained by a JSON schema generated from the Zod schema, and validated with that Zod schema. The schema given to the model can't express that the quote is null exactly when the aspect is `not_mentioned`, so the prompt says it and the validation checks it.
+- The review is untrusted data. It is sent in the user message between tags with a random name, so its text can't close them and stays unchanged for quoting.
+- A call to the model has a 2 minute timeout, covering the whole call including the response. Without it, a model that never answers would block the queue.
+- Model options: temperature 0.1 so the same review gets about the same answer, `num_ctx` 8192 to fit the prompt and a long review, `num_predict` 1024, which is enough for the JSON answer and stops a model that keeps writing.
+- Each analysis saves the analyzer version, the model and the prompt version (the last two are absent for `rules`). At server start, completed analyses that differ from the current ones are set to `pending` before the server listens, so a movie summary never mixes versions, and are then analysed again.
+- A change of the prompt text must also change its version number, or old analyses are kept.
 - A rating mismatch is negative text with a rating of 7 to 10, or positive text with a rating of 1 to 4. Mixed text and ratings 5 and 6 are never marked, because 5 and 6 are the middle of our 1-10 scale, so only clear contradictions are marked. The review and its rating are never changed or blocked.
 - Unfinished analyses (pending, failed, or missing in old data) run again at server start, so a crash or an unavailable model doesn't leave reviews without an analysis. A failed analysis is not retried on a timer: only at server start or when the review is edited.
 - One analysis at a time, because the local model runs on the CPU. The queue is in memory to keep it simple; the server start rule covers a crash. A review can be queued twice (two quick edits), so a job is skipped if the analysis is already completed.
@@ -63,7 +72,6 @@ Decisions about details the assignment left open on purpose.
 - Everyone can see the analysis, in the review responses. Clients can't set it. The reason for a failure is only logged, not stored or returned.
 - The movie summary is counted at request time, so edits and deletes can't make it wrong. With thousands of reviews per movie, stored counters would be better.
 - The seed waits until its reviews are analysed before it exits.
-- Left for the Ollama version: a timeout for an analyzer that never answers (it would block the queue), and whether to redo completed analyses when `ANALYZER_VERSION` changes (for now they are kept).
 - The evaluation set has 30 reviews, including edge cases, with expected answers checked by hand. Quality matters more than quantity.
 - The set is split: 10 reviews in `dev.json` for improving prompts and 20 in `test.json` for the final comparison only. Prompts tuned on the reviews they are scored on would look better than they are, so whoever writes the prompts never sees the test reviews. The test part is larger so that one review changes the final numbers less.
 - The reviews were invented, drafted with AI and then checked by hand. They are new, so a model can't know them from training. A limitation: AI-drafted reviews may be easier to analyse than real ones.
@@ -73,13 +81,14 @@ Decisions about details the assignment left open on purpose.
 - Aspects: accuracy over all aspects, and separately over the aspects that have an opinion in the expected answers. Most aspects are `not_mentioned`, so the first number alone would look good even for an analyzer that finds nothing. Only an exact match is correct.
 - Spoiler and rating mismatch: accuracy, precision and recall. Most reviews have neither, so accuracy alone is misleading. The mismatch is computed with the same function the system uses.
 - Overall sentiment: accuracy.
-- Quotes: the share of returned quotes that appear in the review text, exactly and case-sensitive, because the analyzer is asked to copy them.
+- Quotes: the share of returned quotes that appear in the review text, exactly and case-sensitive, because the analyzer is asked to copy them. It counts the original quotes, so invented ones stay visible, while the aspects are scored after the invented-quote rule.
 - Failures (the analyzer threw, or the result didn't pass the schema) count as wrong answers, not as skipped, so failing can't improve a score. A failed analysis misses a spoiler or mismatch (lower recall) but flagged nothing, so it doesn't lower precision.
 - A score that is undefined (no quotes returned, no spoilers in the set, nothing flagged) is `n/a`, not 0% or 100%, and is left out of the average over runs.
 - Time: average and maximum seconds per review, because a local model is slow.
 - With several runs, each metric shows its average, lowest and highest value, because a model can answer differently each time.
 - Result files hold no review text. For the test set only the table is printed, not the mistakes.
-- There is no timeout yet: an analyzer that never answers would hang the evaluation.
+- A model call that times out is a failure.
+- The result file records the model name, the prompt version and the model options, so every score can be traced to its prompt.
 
 ## General
 

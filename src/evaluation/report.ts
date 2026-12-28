@@ -1,4 +1,6 @@
 import { Aspect } from '../analysis/analysis.schema';
+import { TextAnalyzer } from '../analysis/analyzer';
+import { ModelOptions } from '../llm/llm.client';
 import { EvalSet } from './args';
 import { ReviewResult } from './runner';
 import { actualAnswers, countQuotes, Metrics, scoreRun, summarize, Summary } from './scoring';
@@ -7,7 +9,18 @@ interface ReportMeta {
   version: string;
   set: EvalSet;
   date: string;
+  // Only for the versions that use a model.
+  llmModel?: string;
+  promptVersion?: number;
+  modelOptions?: ModelOptions;
 }
+
+// Saved with the scores, so each one can be traced to its model and prompt.
+export const analyzerInfo = ({ llmModel, promptVersion, modelOptions }: TextAnalyzer) => ({
+  llmModel,
+  promptVersion,
+  modelOptions,
+});
 
 // The object saved as JSON. It holds no review text and no quotes (they are
 // copied from the text), and for test no error messages, which could quote it.

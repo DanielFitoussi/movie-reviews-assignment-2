@@ -9,6 +9,9 @@ export interface IReviewAnalysis {
   textAnalysis?: TextAnalysis;
   ratingMismatch?: boolean;
   analyzerVersion?: string;
+  // Only for the versions that use a model.
+  llmModel?: string; // not "model": Mongoose documents have a method with that name
+  promptVersion?: number;
   analyzedAt?: Date;
 }
 
@@ -27,6 +30,8 @@ const analysisSchema = new Schema<IReviewAnalysis>(
     textAnalysis: { type: Schema.Types.Mixed },
     ratingMismatch: Boolean,
     analyzerVersion: String,
+    llmModel: String,
+    promptVersion: Number,
     analyzedAt: Date,
   },
   { _id: false },

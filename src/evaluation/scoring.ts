@@ -1,4 +1,5 @@
 import { Aspect } from '../analysis/analysis.schema';
+import { dropInventedQuotes } from '../analysis/dropInventedQuotes';
 import { quoteAppears } from '../analysis/quoteAppears';
 import { computeRatingMismatch } from '../analysis/ratingMismatch';
 import { EvalReview } from './dataset';
@@ -33,7 +34,8 @@ export type MetricsSummary = Record<keyof Metrics, Summary | null>;
 export const actualAnswers = ({ review, analysis }: ReviewResult): EvalReview['expected'] | null => {
   if (!analysis) return null;
 
-  const { aspects, spoiler, overallSentiment } = analysis;
+  // The same step the system applies before saving.
+  const { aspects, spoiler, overallSentiment } = dropInventedQuotes(analysis, review.text);
   return {
     aspects: {
       acting: aspects.acting.sentiment,

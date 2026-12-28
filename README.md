@@ -8,6 +8,7 @@ Built with Node.js, Express 5, TypeScript, MongoDB with Mongoose, JWT authentica
 
 - Node.js 20 or newer
 - A local MongoDB install, running on your machine (needed for the server and the seed script; the tests use an in-memory MongoDB and don't need it)
+- Only for `ANALYZER_VERSION=llm-basic`: [Ollama](https://ollama.com) running locally, with the model downloaded (`ollama pull qwen2.5:7b`). The tests don't need it.
 
 ## Installation
 
@@ -24,7 +25,9 @@ Then edit `.env`:
 | `JWT_SECRET` | Yes | Secret used to sign the tokens. Use a long random string. |
 | `PORT` | No | Server port. Defaults to `3000`. |
 | `JWT_EXPIRES_IN` | No | How long a token is valid. Defaults to `1d`. |
-| `ANALYZER_VERSION` | No | Which review analyzer to use. Only `rules` (keywords, no LLM) exists for now. Defaults to `rules`; an unknown value stops the server at startup. |
+| `ANALYZER_VERSION` | No | Which review analyzer to use. `rules` (keywords, no LLM) or `llm-basic` (local model with a basic prompt). Defaults to `rules`; an unknown value stops the server at startup. |
+| `OLLAMA_BASE_URL` | No | Where Ollama runs. Defaults to `http://localhost:11434`. |
+| `OLLAMA_MODEL` | No | The model `llm-basic` uses. Defaults to `qwen2.5:7b`. |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Only for the seed | The admin account the seed script creates. |
 
 ## Running
@@ -43,7 +46,7 @@ The API runs at `http://localhost:3000`. Check it with `GET /health`.
 npm run seed
 ```
 
-It **deletes** all users, movies and reviews, then creates an admin, a few sample users, movies and reviews, and waits until the reviews are analysed.
+It **deletes** all users, movies and reviews, then creates an admin, a few sample users, movies and reviews, and waits until the reviews are analysed. With `llm-basic` this takes a long time, because the model reads the reviews one by one.
 
 - **Admin:** the username and password come from `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`.
 - **Sample users:** `dana`, `yossi`, `noa`, `avi`, `maya`, all with the password `password123` (demo accounts only).
@@ -132,11 +135,11 @@ docs/
 
 ## Review analysis
 
-Every review gets an automatic analysis of its text: the sentiment about acting, plot, directing, cinematography and music (with a quote), whether it contains spoilers, the overall sentiment, and whether the rating contradicts the text (`ratingMismatch`). For now it uses keyword rules (`ANALYZER_VERSION=rules`), not an LLM.
+Every review gets an automatic analysis of its text: the sentiment about acting, plot, directing, cinematography and music (with a quote), whether it contains spoilers, the overall sentiment, and whether the rating contradicts the text (`ratingMismatch`). `ANALYZER_VERSION` chooses how: `rules` uses keyword lists, and `llm-basic` asks a local model through Ollama, with one call per review. An aspect whose quote isn't in the review is dropped to `not_mentioned`.
 
 - Creating a review returns at once with `analysis.status: "pending"`. The analysis runs in the background, one review at a time, and ends as `completed` or `failed`. A failure never affects the review itself.
 - Editing the text or the rating sets it back to `pending` and analyses again.
-- At server start, every review that isn't `completed` is analysed again.
+- At server start, every review that isn't `completed` is analysed again, and so is every completed one made with another analyzer version, model or prompt version.
 - `GET /movies/:id` includes `analysisSummary`: for each aspect the number of positive, negative and mixed reviews, and how many reviews were analysed out of the total.
 
 Clients can't set the analysis through the API.
@@ -154,6 +157,8 @@ npm run eval -- --version rules --set dev --runs 1
 | `--version` | `ANALYZER_VERSION`, else `rules` | The analyzer to score. |
 | `--set` | `dev` | `dev` (10 reviews, for improving prompts) or `test` (20 reviews, for the final comparison only). |
 | `--runs` | `1` | With several runs, the table shows the average, lowest and highest score. |
+
+For `llm-basic` Ollama must be running, and the result file also records the model, the prompt version and the model options.
 
 It prints a table of the scores (for `dev` also the mistakes) and saves a JSON file in `evals/results/`. **Whoever writes the prompts must not open `test.json` or the test result files.** The metrics are explained in [docs/decisions.md](docs/decisions.md).
 
@@ -190,7 +195,9 @@ The full list is in [docs/decisions.md](docs/decisions.md).
 
 ## Known limitations
 
-- **The analysis queue is in memory.** A restart empties it; the server start rule queues the unfinished reviews again. There is no timeout for an analyzer that never answers.
+- **The analysis queue is in memory.** A restart empties it; the server start rule queues the unfinished reviews again.
+- **A very long review may be cut off.** With `llm-basic`, Ollama silently drops what doesn't fit in the model's context (8192 tokens, including the prompt), so the analysis may miss part of the text.
+- **Changing the version with Ollama down.** After a change of version, model or prompt, the old analyses are redone at server start. If Ollama isn't available then, they are marked `failed` until a later start succeeds.
 - **No transactions for review stats.** Saving a review and updating the movie's stats are two separate operations. If the server crashed exactly between them, the stats would be off by one review. Transactions in MongoDB need a replica set, and we chose to keep a simple local MongoDB setup.
 - **A token keeps its old role.** The role is stored inside the JWT, so if a user's role changes, their existing token keeps the old role until it expires (1 day by default).
 
