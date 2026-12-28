@@ -9,7 +9,7 @@ const formatExample = ({ review, answer }: Example): string =>
 // difference from version B. A change to the basic prompt also changes this one:
 // raise both versions.
 export const fewShotPrompt: Prompt = {
-  version: 1,
+  version: 2,
   system: `${basicPrompt.system}
 
 # Examples

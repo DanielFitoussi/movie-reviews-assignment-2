@@ -62,6 +62,7 @@ Decisions about details the assignment left open on purpose.
 - We chose few-shot examples and not explicit analysis steps. The mistakes of version B were about applying the definitions, which examples show directly. The model also answers in JSON immediately, so it has no room to write out steps.
 - The example reviews are new, not taken from the evaluation set or the seed.
 - At most 3 versions of the version C prompt are tried on `dev.json`, so the prompt isn't fitted to 10 reviews.
+- Version 2 of the version C prompt changed the examples because of mistakes on dev-03, dev-06, dev-09 and dev-10 (for dev-10, version 1 obeyed the request inside the review, so an example with a request was added). These four reviews are no longer independent evidence: a better score on them doesn't show that the prompt works better on new reviews.
 - A change of the version B prompt also changes version C, so both version numbers must be raised.
 - The answer is constrained by a JSON schema generated from the Zod schema, and validated with that Zod schema. The schema given to the model can't express that the quote is null exactly when the aspect is `not_mentioned`, so the prompt says it and the validation checks it.
 - The review is untrusted data. It is sent in the user message between tags with a random name, so its text can't close them and stays unchanged for quoting.

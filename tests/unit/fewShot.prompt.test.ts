@@ -42,6 +42,10 @@ describe('few-shot examples', () => {
 });
 
 describe('fewShotPrompt', () => {
+  it('is version 2', () => {
+    expect(fewShotPrompt.version).toBe(2);
+  });
+
   it('starts with the basic prompt, followed by the examples', () => {
     expect(fewShotPrompt.system.startsWith(`${basicPrompt.system}\n\n# Examples\n`)).toBe(true);
   });
