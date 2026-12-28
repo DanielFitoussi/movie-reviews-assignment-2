@@ -56,6 +56,14 @@ Decisions about details the assignment left open on purpose.
 - Each analysis has a status: `pending`, `completed` or `failed`. The movie summary counts only completed analyses and shows how many reviews were analysed.
 - For all versions: an aspect that is named without an opinion counts as `not_mentioned`.
 - A rating mismatch is negative text with a rating of 7 to 10, or positive text with a rating of 1 to 4. Mixed text and ratings 5 and 6 are never marked, because 5 and 6 are the middle of our 1-10 scale, so only clear contradictions are marked. The review and its rating are never changed or blocked.
+- Unfinished analyses (pending, failed, or missing in old data) run again at server start, so a crash or an unavailable model doesn't leave reviews without an analysis. A failed analysis is not retried on a timer: only at server start or when the review is edited.
+- One analysis at a time, because the local model runs on the CPU. The queue is in memory to keep it simple; the server start rule covers a crash. A review can be queued twice (two quick edits), so a job is skipped if the analysis is already completed.
+- A result is saved only if the review still has the text and rating that were analysed, so an old result never describes an edited or deleted review.
+- Saving an analysis doesn't change `updatedAt`, which keeps meaning the user's last edit.
+- Everyone can see the analysis, in the review responses. Clients can't set it. The reason for a failure is only logged, not stored or returned.
+- The movie summary is counted at request time, so edits and deletes can't make it wrong. With thousands of reviews per movie, stored counters would be better.
+- The seed waits until its reviews are analysed before it exits.
+- Left for the Ollama version: a timeout for an analyzer that never answers (it would block the queue), and whether to redo completed analyses when `ANALYZER_VERSION` changes (for now they are kept).
 - The evaluation set has about 30 reviews, including edge cases, with expected answers checked by hand. Quality matters more than quantity.
 
 ## General

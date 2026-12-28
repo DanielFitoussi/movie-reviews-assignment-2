@@ -1,6 +1,7 @@
 import os from 'os';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
+import { waitForAnalyses } from '../../src/services/analysis.service';
 
 // Call inside a describe block (or at the top of a test file) to give
 // those tests a fresh in-memory MongoDB. Every test starts with empty collections.
@@ -19,6 +20,8 @@ export const useTestDatabase = (): void => {
   }, 60_000);
 
   afterEach(async () => {
+    // So a background analysis from one test can't run into the next one.
+    await waitForAnalyses();
     const collections = await mongoose.connection.db!.collections();
     await Promise.all(collections.map((collection) => collection.deleteMany({})));
   });

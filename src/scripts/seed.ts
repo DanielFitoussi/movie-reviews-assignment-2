@@ -4,6 +4,7 @@ import { env } from '../config/env';
 import { Movie } from '../models/movie.model';
 import { Review } from '../models/review.model';
 import { User } from '../models/user.model';
+import { waitForAnalyses } from '../services/analysis.service';
 import { createReview } from '../services/review.service';
 
 // Fills the database with sample data: an admin, a few users, movies and reviews.
@@ -195,6 +196,9 @@ export const seed = async (admin: AdminCredentials): Promise<void> => {
   for (const [username, title, rating, text] of REVIEWS) {
     await createReview(movies.get(title)!, users.get(username)!, { rating, text });
   }
+
+  // The analyses run in the background. Wait, so main() doesn't disconnect under them.
+  await waitForAnalyses();
 };
 
 // Reads a variable the seed needs. Not in env.ts, because the server doesn't need it.

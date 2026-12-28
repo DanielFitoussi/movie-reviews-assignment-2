@@ -31,6 +31,34 @@ describe('Review model', () => {
     expect(error?.errors.rating).toBeDefined();
   });
 
+  it('starts with a pending analysis', () => {
+    expect(new Review(validReview()).analysis.status).toBe('pending');
+  });
+
+  it('accepts a completed analysis with all its fields', async () => {
+    const review = new Review({
+      ...validReview(),
+      analysis: {
+        status: 'completed',
+        textAnalysis: { overallSentiment: 'positive' },
+        ratingMismatch: false,
+        analyzerVersion: 'rules',
+        analyzedAt: new Date(),
+      },
+    });
+
+    await expect(review.validate()).resolves.toBeUndefined();
+    expect(review.analysis.analyzerVersion).toBe('rules');
+  });
+
+  it('rejects an unknown analysis status', async () => {
+    const review = new Review({ ...validReview(), analysis: { status: 'done' } });
+
+    const error = await review.validate().catch((e) => e);
+
+    expect(error?.errors['analysis.status']).toBeDefined();
+  });
+
   it('trims the text', () => {
     expect(new Review({ ...validReview(), text: '  Great.  ' }).text).toBe('Great.');
   });

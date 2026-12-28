@@ -1,5 +1,6 @@
 import { Movie } from '../../src/models/movie.model';
 import { Review } from '../../src/models/review.model';
+import { waitForAnalyses } from '../../src/services/analysis.service';
 import * as reviewService from '../../src/services/review.service';
 import {
   BadRequestError,
@@ -7,9 +8,11 @@ import {
   ForbiddenError,
   NotFoundError,
 } from '../../src/utils/errors';
+import { useFakeAnalyzer } from '../setup/analyzer';
 import { createUser } from '../setup/auth';
 import { useTestDatabase } from '../setup/db';
 
+const analyzer = useFakeAnalyzer(); // must come before useTestDatabase()
 useTestDatabase();
 
 // The unique index on { movieId, userId } is built in the background when the
@@ -283,6 +286,68 @@ describe('review.service', () => {
       await expect(
         reviewService.updateReview('not-an-id', asUser(user), { rating: 1 }),
       ).rejects.toThrow(BadRequestError);
+    });
+  });
+
+  describe('analysis', () => {
+    // A review whose analysis already finished.
+    const analysedReview = async (text = 'Great') => {
+      const user = await createUser();
+      const author = { id: user.id, role: user.role };
+      const review = await reviewService.createReview(movieId, user.id, { rating: 8, text });
+      (await analyzer().nextCall()).succeed();
+      await waitForAnalyses();
+      return { review, author };
+    };
+
+    it('returns a new review as pending while the analyzer is still working', async () => {
+      const user = await createUser();
+
+      const review = await reviewService.createReview(movieId, user.id, {
+        rating: 8,
+        text: 'Great',
+      });
+
+      expect(review.analysis.status).toBe('pending');
+      expect((await analyzer().nextCall()).text).toBe('Great');
+    });
+
+    it.each([
+      ['text', { text: 'Awful' }],
+      ['rating', { rating: 2 }],
+    ])('analyses again when the %s changes', async (_field, changes) => {
+      const { review, author } = await analysedReview();
+
+      const updated = await reviewService.updateReview(review.id, author, changes);
+
+      expect(updated.toObject().analysis).toEqual({ status: 'pending' });
+      expect(updated.get('updatedAt').getTime()).toBeGreaterThanOrEqual(
+        review.get('updatedAt').getTime(),
+      );
+      (await analyzer().nextCall()).succeed();
+      await waitForAnalyses();
+      expect((await Review.findById(review.id))!.analysis.status).toBe('completed');
+    });
+
+    it('keeps the analysis when the same values are sent', async () => {
+      const { review, author } = await analysedReview();
+
+      const updated = await reviewService.updateReview(review.id, author, {
+        rating: '8',
+        text: '  Great  ',
+      });
+      await waitForAnalyses();
+
+      expect(updated.analysis.status).toBe('completed');
+      expect(analyzer().texts).toHaveLength(1);
+    });
+
+    it('saves a text that starts with "$" as written', async () => {
+      const { review, author } = await analysedReview();
+
+      const updated = await reviewService.updateReview(review.id, author, { text: '$rating' });
+
+      expect(updated.text).toBe('$rating');
     });
   });
 

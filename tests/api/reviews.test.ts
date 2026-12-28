@@ -2,6 +2,7 @@ import request from 'supertest';
 import app from '../../src/app';
 import { Movie } from '../../src/models/movie.model';
 import { Review } from '../../src/models/review.model';
+import { waitForAnalyses } from '../../src/services/analysis.service';
 import { getToken } from '../setup/auth';
 import { useTestDatabase } from '../setup/db';
 
@@ -191,6 +192,56 @@ describe('Reviews API', () => {
         .send({ rating: 4 });
 
       expect(res.status).toBe(400);
+    });
+  });
+
+  describe('analysis', () => {
+    const fakeAnalysis = { status: 'completed', ratingMismatch: true };
+
+    it('returns a new review as pending and ignores "analysis" from the client', async () => {
+      const res = await postReview(author, { rating: 8, text: 'Great', analysis: fakeAnalysis });
+
+      expect(res.status).toBe(201);
+      expect(res.body.analysis).toEqual({ status: 'pending' });
+    });
+
+    it('shows the completed analysis in the review list', async () => {
+      await postReview(author);
+      await waitForAnalyses();
+
+      const res = await request(app).get(`/movies/${movieId}/reviews`);
+
+      expect(res.body[0].analysis).toMatchObject({
+        status: 'completed',
+        ratingMismatch: false,
+        analyzerVersion: 'rules',
+        analyzedAt: expect.any(String),
+        textAnalysis: { overallSentiment: 'positive' },
+      });
+    });
+
+    it('returns pending after the text is edited', async () => {
+      const { _id } = (await postReview(author)).body;
+      await waitForAnalyses();
+
+      const res = await request(app)
+        .patch(`/reviews/${_id}`)
+        .set(bearer(author))
+        .send({ text: 'Awful', analysis: fakeAnalysis });
+
+      expect(res.body.analysis).toEqual({ status: 'pending' });
+    });
+
+    it('ignores an edit of "analysis" alone', async () => {
+      const { _id } = (await postReview(author)).body;
+      await waitForAnalyses();
+
+      const res = await request(app)
+        .patch(`/reviews/${_id}`)
+        .set(bearer(author))
+        .send({ analysis: fakeAnalysis });
+
+      expect(res.body.analysis).toMatchObject({ status: 'completed', ratingMismatch: false });
     });
   });
 

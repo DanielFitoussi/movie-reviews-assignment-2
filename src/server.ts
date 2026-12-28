@@ -2,6 +2,7 @@ import { createAnalyzer } from './analysis/analyzer.factory';
 import app from './app';
 import { env } from './config/env';
 import { connectDB } from './config/db';
+import { queueUnfinishedAnalyses } from './services/analysis.service';
 
 const start = async (): Promise<void> => {
   try {
@@ -9,6 +10,10 @@ const start = async (): Promise<void> => {
     await connectDB(env.mongodbUri);
     app.listen(env.port, () => {
       console.log(`Server listening on ${env.port}`);
+    });
+    // Not awaited: the server is already listening while this runs.
+    queueUnfinishedAnalyses().catch((error) => {
+      console.error('Failed to queue unfinished analyses:', error);
     });
   } catch (error) {
     console.error('Failed to start server:', error);

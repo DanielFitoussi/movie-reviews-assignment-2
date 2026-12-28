@@ -1,11 +1,36 @@
 import { Schema, Types, model } from 'mongoose';
+import { TextAnalysis } from '../analysis/analysis.schema';
+
+const ANALYSIS_STATUSES = ['pending', 'completed', 'failed'] as const;
+
+// Everything except status is set only when the analysis completed.
+export interface IReviewAnalysis {
+  status: (typeof ANALYSIS_STATUSES)[number];
+  textAnalysis?: TextAnalysis;
+  ratingMismatch?: boolean;
+  analyzerVersion?: string;
+  analyzedAt?: Date;
+}
 
 export interface IReview {
   movieId: Types.ObjectId;
   userId: Types.ObjectId;
   rating: number;
   text: string;
+  analysis: IReviewAnalysis;
 }
+
+const analysisSchema = new Schema<IReviewAnalysis>(
+  {
+    status: { type: String, enum: ANALYSIS_STATUSES, required: true, default: 'pending' },
+    // Mixed: its shape is already checked by the Zod schema before saving.
+    textAnalysis: { type: Schema.Types.Mixed },
+    ratingMismatch: Boolean,
+    analyzerVersion: String,
+    analyzedAt: Date,
+  },
+  { _id: false },
+);
 
 const reviewSchema = new Schema<IReview>(
   {
@@ -19,6 +44,7 @@ const reviewSchema = new Schema<IReview>(
       validate: { validator: Number.isInteger, message: 'rating must be an integer' },
     },
     text: { type: String, required: true, trim: true },
+    analysis: { type: analysisSchema, default: () => ({ status: 'pending' }) },
   },
   { timestamps: true },
 );
