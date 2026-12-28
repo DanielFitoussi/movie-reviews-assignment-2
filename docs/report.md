@@ -6,7 +6,7 @@ Three versions behind one interface (`TextAnalyzer`), chosen by `ANALYZER_VERSIO
 - **B, `llm-basic`:** one call to `qwen2.5:7b` through Ollama, structured output, basic prompt without examples.
 - **C, `llm-few-shot`:** the same call and prompt as B, with five example reviews added.
 
-**Decision: version B goes to production.** It passed every threshold I set before the test and never failed.
+**Decision: version B goes to production.** It passed every threshold I set before the test, with no failures on the test set.
 
 The other design decisions and their reasons (when the analysis runs, edits, what is computed in code, what users see without an analysis, data size) are in [decisions.md](decisions.md).
 
@@ -52,7 +52,7 @@ Reviews where the versions gave different answers. The causes are my explanation
 
 ## 3. Production decision
 
-**I choose version B.** Before the test I decided that C must beat B by more than 5 percentage points on aspects with an opinion, because it has a longer prompt and is slower. It scored 2.6 points lower. B also analyzed all 100 reviews without a failure.
+**I choose version B.** Before the test I decided that C must beat B by more than 5 percentage points on aspects with an opinion, because it has a longer prompt and is slower. It scored 2.6 points lower. B also completed all 100 analyses (20 reviews, 5 runs).
 
 A finds only a quarter of the opinions, so its movie summary would mislead readers. The analysis runs in the background, so 17.7 seconds doesn't delay saving a review. One of B's six spoiler marks was wrong, so the mark should warn readers, not hide a review.
 
