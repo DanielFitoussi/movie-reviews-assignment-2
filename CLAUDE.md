@@ -78,4 +78,5 @@ Assignment 2 (automatic review analysis with a local LLM through Ollama) is in p
 - I start each new task on a new branch. 
 - I run all git commands that change the repo (branches, commits, push) myself. You may run read-only ones like git status and git diff.
 - After each change, explain simply what you did and why. I am a student and I want to understand the code.
-- Don't add anything I didn't ask for. 
+- Don't add anything I didn't ask for.
+- **Permanent rule: never open, print, search or diff `evals/data/test.json`, or any result file from a test run (`evals/results/test-*.json`).** Whoever writes the prompts must not see the test reviews. Use `evals/data/dev.json` to learn the format. Searches and diffs over `evals/` must exclude these files. 

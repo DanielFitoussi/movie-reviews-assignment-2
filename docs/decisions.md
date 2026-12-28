@@ -64,7 +64,22 @@ Decisions about details the assignment left open on purpose.
 - The movie summary is counted at request time, so edits and deletes can't make it wrong. With thousands of reviews per movie, stored counters would be better.
 - The seed waits until its reviews are analysed before it exits.
 - Left for the Ollama version: a timeout for an analyzer that never answers (it would block the queue), and whether to redo completed analyses when `ANALYZER_VERSION` changes (for now they are kept).
-- The evaluation set has about 30 reviews, including edge cases, with expected answers checked by hand. Quality matters more than quantity.
+- The evaluation set has 30 reviews, including edge cases, with expected answers checked by hand. Quality matters more than quantity.
+- The set is split: 10 reviews in `dev.json` for improving prompts and 20 in `test.json` for the final comparison only. Prompts tuned on the reviews they are scored on would look better than they are, so whoever writes the prompts never sees the test reviews. The test part is larger so that one review changes the final numbers less.
+- The reviews were invented, drafted with AI and then checked by hand. They are new, so a model can't know them from training. A limitation: AI-drafted reviews may be easier to analyse than real ones.
+
+### Evaluation metrics
+
+- Aspects: accuracy over all aspects, and separately over the aspects that have an opinion in the expected answers. Most aspects are `not_mentioned`, so the first number alone would look good even for an analyzer that finds nothing. Only an exact match is correct.
+- Spoiler and rating mismatch: accuracy, precision and recall. Most reviews have neither, so accuracy alone is misleading. The mismatch is computed with the same function the system uses.
+- Overall sentiment: accuracy.
+- Quotes: the share of returned quotes that appear in the review text, exactly and case-sensitive, because the analyzer is asked to copy them.
+- Failures (the analyzer threw, or the result didn't pass the schema) count as wrong answers, not as skipped, so failing can't improve a score. A failed analysis misses a spoiler or mismatch (lower recall) but flagged nothing, so it doesn't lower precision.
+- A score that is undefined (no quotes returned, no spoilers in the set, nothing flagged) is `n/a`, not 0% or 100%, and is left out of the average over runs.
+- Time: average and maximum seconds per review, because a local model is slow.
+- With several runs, each metric shows its average, lowest and highest value, because a model can answer differently each time.
+- Result files hold no review text. For the test set only the table is printed, not the mistakes.
+- There is no timeout yet: an analyzer that never answers would hang the evaluation.
 
 ## General
 

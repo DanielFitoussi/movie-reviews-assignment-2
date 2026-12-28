@@ -115,10 +115,11 @@ src/
   controllers/      request and response handling
   services/         business logic
   analysis/         review analyzers and the background queue
+  evaluation/       scoring of the analyzers against labelled reviews
   models/           Mongoose schemas
   middleware/       authentication and error handling
   docs/             OpenAPI (Swagger) spec
-  scripts/          seed script
+  scripts/          seed and evaluation scripts
   utils/            error classes
 tests/
   unit/             no database
@@ -139,6 +140,22 @@ Every review gets an automatic analysis of its text: the sentiment about acting,
 - `GET /movies/:id` includes `analysisSummary`: for each aspect the number of positive, negative and mixed reviews, and how many reviews were analysed out of the total.
 
 Clients can't set the analysis through the API.
+
+## Evaluation
+
+The evaluation script scores an analyzer version against labelled reviews. It doesn't need a database.
+
+```bash
+npm run eval -- --version rules --set dev --runs 1
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `--version` | `ANALYZER_VERSION`, else `rules` | The analyzer to score. |
+| `--set` | `dev` | `dev` (10 reviews, for improving prompts) or `test` (20 reviews, for the final comparison only). |
+| `--runs` | `1` | With several runs, the table shows the average, lowest and highest score. |
+
+It prints a table of the scores (for `dev` also the mistakes) and saves a JSON file in `evals/results/`. **Whoever writes the prompts must not open `test.json` or the test result files.** The metrics are explained in [docs/decisions.md](docs/decisions.md).
 
 ## Endpoints
 
