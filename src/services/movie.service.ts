@@ -2,6 +2,7 @@ import { isValidObjectId, QueryFilter, Types } from 'mongoose';
 import { IMovie, Movie } from '../models/movie.model';
 import { Review } from '../models/review.model';
 import { BadRequestError, NotFoundError } from '../utils/errors';
+import { getMovieAnalysisSummary } from './analysis.service';
 
 export interface MovieFilters {
   title?: string;
@@ -75,6 +76,12 @@ export const getMovieById = async (id: string) => {
     throw movieNotFound();
   }
   return movie;
+};
+
+// The movie as GET /movies/:id returns it. Only that route needs the summary.
+export const getMovieDetails = async (id: string) => {
+  const movie = await getMovieById(id);
+  return { ...movie.toJSON(), analysisSummary: await getMovieAnalysisSummary(id) };
 };
 
 // userId is the logged-in admin, taken from the JWT by the controller.

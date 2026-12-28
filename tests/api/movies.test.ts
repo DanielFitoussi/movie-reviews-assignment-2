@@ -2,7 +2,8 @@ import request from 'supertest';
 import app from '../../src/app';
 import { Movie } from '../../src/models/movie.model';
 import { Review } from '../../src/models/review.model';
-import { getToken } from '../setup/auth';
+import { waitForAnalyses } from '../../src/services/analysis.service';
+import { createUser, getToken } from '../setup/auth';
 import { useTestDatabase } from '../setup/db';
 
 useTestDatabase();
@@ -109,6 +110,44 @@ describe('Movies API', () => {
       const res = await request(app).get('/movies/not-an-id');
 
       expect(res.status).toBe(400);
+    });
+  });
+
+  describe('analysis summary', () => {
+    const createReviewedMovie = async () => {
+      const movie = await Movie.create(savedMovieData());
+      const { token } = await getToken('user');
+      await request(app)
+        .post(`/movies/${movie.id}/reviews`)
+        .set({ Authorization: `Bearer ${token}` })
+        .send({ rating: 9, text: 'The acting was great.' });
+      // A second review that was never analysed.
+      const other = await createUser();
+      await Review.create({ movieId: movie._id, userId: other._id, rating: 5, text: 'Text' });
+      await waitForAnalyses();
+      return movie;
+    };
+
+    it('is included in GET /movies/:id', async () => {
+      const movie = await createReviewedMovie();
+
+      const res = await request(app).get(`/movies/${movie.id}`);
+
+      expect(res.body.title).toBe('Inception');
+      expect(res.body).not.toHaveProperty('ratingsSum');
+      expect(res.body.analysisSummary).toMatchObject({
+        analyzedReviews: 1,
+        totalReviews: 2,
+        aspects: { acting: { positive: 1, negative: 0, mixed: 0 } },
+      });
+    });
+
+    it('is not included in the movie list', async () => {
+      await createReviewedMovie();
+
+      const res = await request(app).get('/movies');
+
+      expect(res.body[0]).not.toHaveProperty('analysisSummary');
     });
   });
 

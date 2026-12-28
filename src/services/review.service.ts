@@ -7,6 +7,7 @@ import {
   ForbiddenError,
   NotFoundError,
 } from '../utils/errors';
+import { queueAnalysis } from './analysis.service';
 import { getMovieById, updateMovieStats } from './movie.service';
 
 // Only these fields can come from the client. movieId comes from the URL
@@ -81,6 +82,7 @@ export const createReview = async (
   }
 
   await updateMovieStats(movieId, 1, review.rating);
+  queueAnalysis(review.id); // not awaited: the analysis runs in the background
   return review;
 };
 
@@ -107,9 +109,28 @@ export const updateReview = async (
   for (const field of Object.keys(changes) as (keyof IReview)[]) {
     Object.assign(newValues, { [field]: review.get(field) });
   }
-  const before = await Review.findOneAndUpdate({ _id: reviewId }, newValues, {
-    returnDocument: 'before',
-  });
+  // A pipeline update, so MongoDB itself compares the new values with the stored ones,
+  // in the same atomic step as the write. $literal keeps a text like "$rating" as
+  // plain text instead of a reference to a field.
+  const entries = Object.entries(newValues);
+  const somethingChanged = {
+    $or: entries.map(([field, value]) => ({ $ne: [`$${field}`, { $literal: value }] })),
+  };
+  const before = await Review.findOneAndUpdate(
+    { _id: reviewId },
+    [
+      {
+        $set: {
+          ...Object.fromEntries(entries.map(([field, value]) => [field, { $literal: value }])),
+          // Both sides of the $cond see the review as it was before this update.
+          analysis: {
+            $cond: [somethingChanged, { $literal: { status: 'pending' } }, '$analysis'],
+          },
+        },
+      },
+    ],
+    { returnDocument: 'before', updatePipeline: true },
+  );
   if (!before) {
     throw reviewNotFound(); // deleted in the meantime
   }
@@ -118,7 +139,13 @@ export const updateReview = async (
     await updateMovieStats(before.movieId, 0, newValues.rating - before.rating);
   }
 
-  return (await Review.findById(reviewId))!;
+  const updated = (await Review.findById(reviewId))!;
+  // Queued after reading, so the response still shows the analysis as pending.
+  const changed = entries.some(([field, value]) => before.get(field) !== value);
+  if (changed) {
+    queueAnalysis(reviewId);
+  }
+  return updated;
 };
 
 export const deleteReview = async (reviewId: string, user: AuthUser): Promise<void> => {

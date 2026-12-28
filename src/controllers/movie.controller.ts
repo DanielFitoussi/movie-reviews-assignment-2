@@ -41,7 +41,7 @@ export const listMovies = async (req: Request, res: Response): Promise<void> => 
 };
 
 export const getMovie = async (req: Request, res: Response): Promise<void> => {
-  const movie = await movieService.getMovieById(readId(req));
+  const movie = await movieService.getMovieDetails(readId(req));
   res.status(200).json(movie);
 };
 

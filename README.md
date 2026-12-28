@@ -43,7 +43,7 @@ The API runs at `http://localhost:3000`. Check it with `GET /health`.
 npm run seed
 ```
 
-It **deletes** all users, movies and reviews, then creates an admin, a few sample users, movies and reviews.
+It **deletes** all users, movies and reviews, then creates an admin, a few sample users, movies and reviews, and waits until the reviews are analysed.
 
 - **Admin:** the username and password come from `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`.
 - **Sample users:** `dana`, `yossi`, `noa`, `avi`, `maya`, all with the password `password123` (demo accounts only).
@@ -93,7 +93,8 @@ controller     review.controller.ts → reads movie id, body and req.user
   │
   ▼
 service        review.service.ts → checks the movie exists,
-  │            saves the review, updates the movie's stats
+  │            saves the review, updates the movie's stats,
+  │            queues the analysis (runs after the response)
   ▼
 model          Review / Movie → validation, saved in MongoDB
   │
@@ -113,6 +114,7 @@ src/
   routes/           one router per resource
   controllers/      request and response handling
   services/         business logic
+  analysis/         review analyzers and the background queue
   models/           Mongoose schemas
   middleware/       authentication and error handling
   docs/             OpenAPI (Swagger) spec
@@ -126,6 +128,17 @@ tests/
 docs/
   decisions.md      design decisions
 ```
+
+## Review analysis
+
+Every review gets an automatic analysis of its text: the sentiment about acting, plot, directing, cinematography and music (with a quote), whether it contains spoilers, the overall sentiment, and whether the rating contradicts the text (`ratingMismatch`). For now it uses keyword rules (`ANALYZER_VERSION=rules`), not an LLM.
+
+- Creating a review returns at once with `analysis.status: "pending"`. The analysis runs in the background, one review at a time, and ends as `completed` or `failed`. A failure never affects the review itself.
+- Editing the text or the rating sets it back to `pending` and analyses again.
+- At server start, every review that isn't `completed` is analysed again.
+- `GET /movies/:id` includes `analysisSummary`: for each aspect the number of positive, negative and mixed reviews, and how many reviews were analysed out of the total.
+
+Clients can't set the analysis through the API.
 
 ## Endpoints
 
@@ -153,12 +166,14 @@ Protected routes need the header `Authorization: Bearer <token>`. Full request a
 - One review per user per movie, enforced by a unique index. A second review returns 409.
 - The movie stats are updated with one atomic MongoDB update per review change, using a hidden `ratingsSum`. This keeps them correct when several reviews change at the same time.
 - Deleting a movie also deletes its reviews.
+- Reviews are analysed in the background, so saving a review never waits for the analyzer.
 - A wrong username and a wrong password return the same error, so the API doesn't reveal which usernames exist.
 
 The full list is in [docs/decisions.md](docs/decisions.md).
 
 ## Known limitations
 
+- **The analysis queue is in memory.** A restart empties it; the server start rule queues the unfinished reviews again. There is no timeout for an analyzer that never answers.
 - **No transactions for review stats.** Saving a review and updating the movie's stats are two separate operations. If the server crashed exactly between them, the stats would be off by one review. Transactions in MongoDB need a replica set, and we chose to keep a simple local MongoDB setup.
 - **A token keeps its old role.** The role is stored inside the JWT, so if a user's role changes, their existing token keeps the old role until it expires (1 day by default).
 

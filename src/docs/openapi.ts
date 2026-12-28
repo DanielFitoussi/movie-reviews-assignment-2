@@ -187,9 +187,11 @@ export const openapiSpec: OpenAPIV3.Document = {
       get: {
         tags: ['Movies'],
         summary: 'Get a movie',
-        description: 'Public. Includes reviewsCount and averageRating.',
+        description:
+          'Public. Includes reviewsCount, averageRating and analysisSummary ' +
+          '(how reviews rate each aspect).',
         responses: {
-          200: jsonResponse('The movie.', schemaRef('Movie')),
+          200: jsonResponse('The movie.', schemaRef('MovieDetails')),
           400: errorResponse('The id is not a valid id.', { invalidId: invalidMovieId }),
           404: ref('MovieNotFound'),
           500: ref('InternalError'),
@@ -251,7 +253,9 @@ export const openapiSpec: OpenAPIV3.Document = {
       post: {
         tags: ['Reviews'],
         summary: 'Review a movie (logged-in users)',
-        description: 'One review per user per movie. Updates the movie\'s rating stats.',
+        description:
+          'One review per user per movie. Updates the movie\'s rating stats. The review is ' +
+          'returned with a "pending" analysis, which then runs in the background.',
         security: requiresLogin,
         requestBody: jsonBody('ReviewInput'),
         responses: {
@@ -282,7 +286,9 @@ export const openapiSpec: OpenAPIV3.Document = {
       patch: {
         tags: ['Reviews'],
         summary: 'Update a review (author only)',
-        description: 'Only the author can edit, not even an admin. Only rating and text change.',
+        description:
+          'Only the author can edit, not even an admin. Only rating and text change. If one ' +
+          'of them really changes, the analysis goes back to "pending" and runs again.',
         security: requiresLogin,
         requestBody: jsonBody('ReviewPatch'),
         responses: {

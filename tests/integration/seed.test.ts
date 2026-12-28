@@ -57,6 +57,12 @@ describe('seed', () => {
     }
   });
 
+  it('finishes analysing every review before it ends', async () => {
+    await seed(admin);
+
+    expect(await Review.countDocuments({ 'analysis.status': { $ne: 'completed' } })).toBe(0);
+  });
+
   it('deletes existing data first (reset)', async () => {
     const oldUser = await createUser('user', 'old-user');
 

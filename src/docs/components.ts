@@ -49,6 +49,59 @@ const reviewFields: Record<string, OpenAPIV3.SchemaObject> = {
   text: { type: 'string', minLength: 1, example: 'Mind-bending and beautifully shot.' },
 };
 
+const aspectNames = ['acting', 'plot', 'directing', 'cinematography', 'music'];
+
+// An object with the same schema under each of the five aspects.
+const perAspect = (schema: OpenAPIV3.SchemaObject): OpenAPIV3.SchemaObject => ({
+  type: 'object',
+  properties: Object.fromEntries(aspectNames.map((name) => [name, schema])),
+});
+
+const count: OpenAPIV3.SchemaObject = { type: 'integer', minimum: 0, example: 1 };
+
+const analysis: OpenAPIV3.SchemaObject = {
+  type: 'object',
+  readOnly: true,
+  description:
+    'Automatic analysis of the text, run in the background. Set by the server; ' +
+    'clients can\'t change it. Only status is present unless it is "completed".',
+  required: ['status'],
+  properties: {
+    status: { type: 'string', enum: ['pending', 'completed', 'failed'], example: 'completed' },
+    textAnalysis: {
+      type: 'object',
+      properties: {
+        aspects: perAspect({
+          type: 'object',
+          properties: {
+            sentiment: { type: 'string', enum: ['positive', 'negative', 'mixed', 'not_mentioned'] },
+            quote: {
+              type: 'string',
+              nullable: true,
+              description: 'From the review. null when not_mentioned.',
+            },
+          },
+        }),
+        spoiler: {
+          type: 'object',
+          properties: {
+            isSpoiler: { type: 'boolean' },
+            reason: { type: 'string', example: 'No spoiler phrase was found.' },
+          },
+        },
+        overallSentiment: { type: 'string', enum: ['positive', 'negative', 'mixed'] },
+      },
+    },
+    ratingMismatch: {
+      type: 'boolean',
+      description: 'The rating clearly contradicts the text.',
+      example: false,
+    },
+    analyzerVersion: { type: 'string', example: 'rules' },
+    analyzedAt: { type: 'string', format: 'date-time', example: '2026-12-28T12:27:05.724Z' },
+  },
+};
+
 const schemas: Record<string, OpenAPIV3.SchemaObject> = {
   Error: {
     type: 'object',
@@ -140,6 +193,7 @@ const schemas: Record<string, OpenAPIV3.SchemaObject> = {
       movieId: objectId('6af702193e5431112168e05d'),
       userId: objectId('6af702193e5431112168e05e'),
       ...reviewFields,
+      analysis,
       ...timestamps,
     },
   },
@@ -157,8 +211,31 @@ const schemas: Record<string, OpenAPIV3.SchemaObject> = {
         },
       },
       ...reviewFields,
+      analysis,
       ...timestamps,
     },
+  },
+
+  AnalysisSummary: {
+    type: 'object',
+    description: 'Counted at request time, from completed analyses only.',
+    properties: {
+      analyzedReviews: count,
+      totalReviews: count,
+      aspects: perAspect({
+        type: 'object',
+        properties: { positive: count, negative: count, mixed: count },
+      }),
+    },
+  },
+  MovieDetails: {
+    allOf: [
+      { $ref: '#/components/schemas/Movie' },
+      {
+        type: 'object',
+        properties: { analysisSummary: { $ref: '#/components/schemas/AnalysisSummary' } },
+      },
+    ],
   },
 };
 
