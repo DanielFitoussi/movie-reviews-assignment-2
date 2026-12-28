@@ -30,6 +30,9 @@ export interface PendingCall {
 
 // An analyzer the test controls, so nothing depends on how long anything takes.
 export class FakeAnalyzer implements TextAnalyzer {
+  // A test sets these to act like a version that uses a model.
+  llmModel?: string;
+  promptVersion?: number;
   readonly texts: string[] = []; // every text it was asked to analyse
   private calls: PendingCall[] = [];
   private waiting: ((call: PendingCall) => void)[] = [];

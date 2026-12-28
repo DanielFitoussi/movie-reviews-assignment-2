@@ -4,6 +4,7 @@ import { IReviewAnalysis, Review } from '../../src/models/review.model';
 import {
   getMovieAnalysisSummary,
   queueUnfinishedAnalyses,
+  resetOutdatedAnalyses,
   waitForAnalyses,
 } from '../../src/services/analysis.service';
 import * as reviewService from '../../src/services/review.service';
@@ -54,6 +55,45 @@ describe('running an analysis', () => {
     expect(analysis.ratingMismatch).toBe(false);
     expect(analysis.analyzerVersion).toBe('rules');
     expect(analysis.analyzedAt).toBeInstanceOf(Date);
+  });
+
+  it('saves the model and prompt version of the analyzer', async () => {
+    Object.assign(analyzer(), { llmModel: 'some-model', promptVersion: 3 });
+    const { review } = await addReview();
+
+    (await analyzer().nextCall()).succeed();
+    await waitForAnalyses();
+
+    expect(await analysisOf(review.id)).toMatchObject({
+      llmModel: 'some-model',
+      promptVersion: 3,
+    });
+  });
+
+  it('saves no model or prompt version for an analyzer without a model', async () => {
+    const { review } = await addReview();
+
+    (await analyzer().nextCall()).succeed();
+    await waitForAnalyses();
+
+    const saved = (await Review.findById(review.id))!.toObject().analysis;
+    expect(saved).not.toHaveProperty('llmModel');
+    expect(saved).not.toHaveProperty('promptVersion');
+  });
+
+  it('drops an aspect whose quote is not in the review', async () => {
+    const { review } = await addReview('Superb acting.');
+    const aspects = {
+      acting: { sentiment: 'positive' as const, quote: 'Superb acting' },
+      music: { sentiment: 'positive' as const, quote: 'lovely music' },
+    };
+
+    (await analyzer().nextCall()).succeed(analysisResult('positive', aspects));
+    await waitForAnalyses();
+
+    const saved = (await analysisOf(review.id)).textAnalysis!;
+    expect(saved.aspects.acting).toEqual(aspects.acting);
+    expect(saved.aspects.music).toEqual({ sentiment: 'not_mentioned', quote: null });
   });
 
   it('marks negative text with a high rating as a mismatch', async () => {
@@ -195,6 +235,68 @@ describe('queueUnfinishedAnalyses (server start)', () => {
 
     expect([...analyzer().texts].sort()).toEqual(['Failed', 'Old', 'Pending']);
     expect(await Review.countDocuments({ 'analysis.status': 'completed' })).toBe(4);
+  });
+});
+
+describe('a change of version, model or prompt (server start)', () => {
+  const current = { llmModel: 'some-model', promptVersion: 2 };
+  beforeEach(() => {
+    Object.assign(analyzer(), current);
+  });
+
+  // What server.ts does at start.
+  const restart = async () => {
+    await resetOutdatedAnalyses();
+    await queueUnfinishedAnalyses();
+  };
+
+  const completedReview = async () => {
+    const { review } = await addReview();
+    (await analyzer().nextCall()).succeed();
+    await waitForAnalyses();
+    return (await Review.findById(review.id))!;
+  };
+
+  it.each([
+    ['with a model', current],
+    ['without a model', { llmModel: undefined, promptVersion: undefined }],
+  ])("doesn't analyse completed reviews again on a normal restart, %s", async (_case, info) => {
+    Object.assign(analyzer(), info);
+    const review = await completedReview();
+
+    analyzer().finish(); // an unwanted extra call would now succeed and be recorded
+    await restart();
+    await waitForAnalyses();
+
+    expect(analyzer().texts).toHaveLength(1);
+    expect((await analysisOf(review.id)).analyzedAt).toEqual(review.analysis.analyzedAt);
+  });
+
+  it.each([
+    ['version', { analyzerVersion: 'other' }],
+    ['model', { llmModel: 'old-model' }],
+    ['prompt version', { promptVersion: 1 }],
+  ])('sets a review to pending and analyses it again for another %s', async (_case, old) => {
+    const review = await completedReview();
+    const changes = Object.fromEntries(
+      Object.entries(old).map(([key, value]) => [`analysis.${key}`, value]),
+    );
+    await Review.updateOne({ _id: review._id }, changes, { timestamps: false });
+
+    await resetOutdatedAnalyses();
+
+    const reset = (await Review.findById(review.id))!;
+    expect(reset.toObject().analysis).toEqual({ status: 'pending' });
+    expect(reset.get('updatedAt')).toEqual(review.get('updatedAt'));
+
+    await queueUnfinishedAnalyses();
+    (await analyzer().nextCall()).succeed();
+    await waitForAnalyses();
+    expect(await analysisOf(review.id)).toMatchObject({
+      status: 'completed',
+      analyzerVersion: 'rules',
+      ...current,
+    });
   });
 });
 

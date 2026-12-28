@@ -100,6 +100,15 @@ describe('scoreRun', () => {
     expect(scoreRun([makeResult(badReview, analysis)]).quotesFound).toBe(1 / 2);
   });
 
+  it('scores an aspect with an invented quote as not_mentioned', () => {
+    const analysis = makeAnalysis({ aspects: { acting: ['negative', 'invented words'] } });
+
+    const metrics = scoreRun([makeResult(badReview, analysis)]);
+
+    expect(metrics.opinionAspectAccuracy).toBe(0);
+    expect(metrics.quotesFound).toBe(0); // still counted on the original answer
+  });
+
   it('has no quote score when no quotes were returned', () => {
     expect(scoreRun([makeResult(plainReview, plainAnalysis)]).quotesFound).toBeNull();
   });

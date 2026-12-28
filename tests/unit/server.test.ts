@@ -2,11 +2,13 @@
 // touches is replaced: no port is opened and there is no database.
 const listen = jest.fn();
 const queueUnfinished = jest.fn();
+const resetOutdated = jest.fn(async () => {});
 
 jest.mock('../../src/app', () => ({ __esModule: true, default: { listen } }));
 jest.mock('../../src/config/db', () => ({ connectDB: jest.fn(async () => {}) }));
 jest.mock('../../src/services/analysis.service', () => ({
   queueUnfinishedAnalyses: queueUnfinished,
+  resetOutdatedAnalyses: resetOutdated,
 }));
 
 const startServer = async () => {
@@ -28,6 +30,16 @@ describe('server start', () => {
 
     expect(listen).toHaveBeenCalled();
     expect(queueUnfinished).toHaveBeenCalled();
+  });
+
+  it('resets the outdated analyses before it listens', async () => {
+    queueUnfinished.mockResolvedValue(undefined);
+
+    await startServer();
+
+    expect(resetOutdated.mock.invocationCallOrder[0]).toBeLessThan(
+      listen.mock.invocationCallOrder[0],
+    );
   });
 
   it('logs an error from the queueing and keeps running', async () => {

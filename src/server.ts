@@ -2,12 +2,13 @@ import { createAnalyzer } from './analysis/analyzer.factory';
 import app from './app';
 import { env } from './config/env';
 import { connectDB } from './config/db';
-import { queueUnfinishedAnalyses } from './services/analysis.service';
+import { queueUnfinishedAnalyses, resetOutdatedAnalyses } from './services/analysis.service';
 
 const start = async (): Promise<void> => {
   try {
     createAnalyzer(env.analyzerVersion); // fail at startup on an unknown ANALYZER_VERSION
     await connectDB(env.mongodbUri);
+    await resetOutdatedAnalyses();
     app.listen(env.port, () => {
       console.log(`Server listening on ${env.port}`);
     });

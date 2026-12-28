@@ -85,3 +85,12 @@ describe('OpenAPI spec', () => {
     },
   );
 });
+
+it('documents the model and prompt version of an analysis', () => {
+  const review = openapiSpec.components!.schemas!.Review as OpenAPIV3.SchemaObject;
+  const analysis = review.properties!.analysis as OpenAPIV3.SchemaObject;
+
+  expect(Object.keys(analysis.properties!)).toEqual(
+    expect.arrayContaining(['llmModel', 'promptVersion']),
+  );
+});

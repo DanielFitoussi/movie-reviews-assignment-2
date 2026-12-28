@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 import { createAnalyzer } from '../analysis/analyzer.factory';
 import { parseEvalArgs } from '../evaluation/args';
 import { loadDataset } from '../evaluation/dataset';
-import { buildReport, formatOutput } from '../evaluation/report';
+import { analyzerInfo, buildReport, formatOutput } from '../evaluation/report';
 import { runEvaluation } from '../evaluation/runner';
 
 // Not config/env.ts: it requires the database and JWT settings.
@@ -18,9 +18,10 @@ const main = async () => {
     process.argv.slice(2),
     process.env.ANALYZER_VERSION,
   );
-  const results = await runEvaluation(loadDataset(set), createAnalyzer(version), runs);
+  const analyzer = createAnalyzer(version);
+  const results = await runEvaluation(loadDataset(set), analyzer, runs);
   const date = new Date().toISOString();
-  const report = buildReport({ version, set, date }, results);
+  const report = buildReport({ version, set, date, ...analyzerInfo(analyzer) }, results);
 
   mkdirSync(RESULTS_DIR, { recursive: true });
   // The set comes first in the name, so test results are easy to recognize.
