@@ -96,6 +96,16 @@ Decisions about details the assignment left open on purpose.
 - A model call that times out is a failure.
 - The result file records the model name, the prompt version and the model options, so every score can be traced to its prompt.
 
+#### Decided before running the test set
+
+- The prompts are final: `llm-basic` is prompt version 1 and `llm-few-shot` is prompt version 2. They won't change after the test results are seen.
+- Each LLM version runs 5 times on the test set. `rules` runs once, because it always gives the same answer.
+- A version is good enough for the system if, on average, the accuracy on aspects with an opinion is at least 75%, spoiler recall is at least 80%, and at most 5% of the analyses fail (1 of 20 reviews per run).
+- `llm-few-shot` is preferred over `llm-basic` only if it is better by more than 5 percentage points on aspects with an opinion. Otherwise we choose `llm-basic`, which has a shorter prompt and is faster.
+- If only one version is good enough, we choose that one. If none is, the report says that no version is ready for production, and what is missing.
+- These numbers were chosen after seeing the dev results, but before seeing any test result.
+- The third prompt version was not used. On dev (3 runs each) both LLM versions scored about the same and shared most mistakes, so another round would mostly fit the prompt to those 10 reviews.
+
 ## General
 
 - All models use `timestamps: true`, which adds `createdAt` and `updatedAt`.
