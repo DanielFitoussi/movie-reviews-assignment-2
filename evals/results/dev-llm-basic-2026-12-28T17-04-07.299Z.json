@@ -1,0 +1,1088 @@
+{
+  "version": "llm-basic",
+  "set": "dev",
+  "date": "2026-12-28T17:04:07.299Z",
+  "llmModel": "qwen2.5:7b",
+  "promptVersion": 1,
+  "modelOptions": {
+    "temperature": 0.1,
+    "num_ctx": 8192,
+    "num_predict": 1024
+  },
+  "metrics": {
+    "aspectAccuracy": {
+      "average": 0.8866666666666667,
+      "lowest": 0.84,
+      "highest": 0.92
+    },
+    "opinionAspectAccuracy": {
+      "average": 0.8571428571428571,
+      "lowest": 0.8571428571428571,
+      "highest": 0.8571428571428571
+    },
+    "spoilerAccuracy": {
+      "average": 0.9666666666666667,
+      "lowest": 0.9,
+      "highest": 1
+    },
+    "spoilerPrecision": {
+      "average": 1,
+      "lowest": 1,
+      "highest": 1
+    },
+    "spoilerRecall": {
+      "average": 1,
+      "lowest": 1,
+      "highest": 1
+    },
+    "mismatchAccuracy": {
+      "average": 0.9666666666666667,
+      "lowest": 0.9,
+      "highest": 1
+    },
+    "mismatchPrecision": {
+      "average": 1,
+      "lowest": 1,
+      "highest": 1
+    },
+    "mismatchRecall": {
+      "average": 0.8333333333333334,
+      "lowest": 0.5,
+      "highest": 1
+    },
+    "sentimentAccuracy": {
+      "average": 0.9666666666666667,
+      "lowest": 0.9,
+      "highest": 1
+    },
+    "quotesFound": {
+      "average": 0.8968954248366012,
+      "lowest": 0.875,
+      "highest": 0.9333333333333333
+    },
+    "failures": {
+      "average": 0.3333333333333333,
+      "lowest": 0,
+      "highest": 1
+    },
+    "avgSeconds": {
+      "average": 19.040784273333344,
+      "lowest": 18.868471950000018,
+      "highest": 19.178602790000014
+    },
+    "maxSeconds": {
+      "average": 21.22408053333335,
+      "lowest": 20.906473400000017,
+      "highest": 21.533115700000003
+    }
+  },
+  "runs": [
+    {
+      "metrics": {
+        "aspectAccuracy": 0.92,
+        "opinionAspectAccuracy": 0.8571428571428571,
+        "spoilerAccuracy": 1,
+        "spoilerPrecision": 1,
+        "spoilerRecall": 1,
+        "mismatchAccuracy": 1,
+        "mismatchPrecision": 1,
+        "mismatchRecall": 1,
+        "sentimentAccuracy": 1,
+        "quotesFound": 0.875,
+        "failures": 0,
+        "avgSeconds": 19.075278079999997,
+        "maxSeconds": 21.533115700000003
+      },
+      "reviews": [
+        {
+          "id": "dev-01",
+          "expected": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 19.4854244
+        },
+        {
+          "id": "dev-02",
+          "expected": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 3,
+            "found": 3
+          },
+          "seconds": 21.533115700000003
+        },
+        {
+          "id": "dev-03",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": true
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": true
+          },
+          "quotes": {
+            "returned": 1,
+            "found": 1
+          },
+          "seconds": 17.694446900000003
+        },
+        {
+          "id": "dev-04",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 1,
+            "found": 1
+          },
+          "seconds": 19.347650799999997
+        },
+        {
+          "id": "dev-05",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "negative",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "negative",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 18.9489828
+        },
+        {
+          "id": "dev-06",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 1
+          },
+          "seconds": 19.324006999999998
+        },
+        {
+          "id": "dev-07",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 0,
+            "found": 0
+          },
+          "seconds": 18.2302224
+        },
+        {
+          "id": "dev-08",
+          "expected": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": true
+          },
+          "actual": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": true
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 19.206200000000013
+        },
+        {
+          "id": "dev-09",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 1,
+            "found": 1
+          },
+          "seconds": 18.32681639999998
+        },
+        {
+          "id": "dev-10",
+          "expected": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 1
+          },
+          "seconds": 18.655914400000007
+        }
+      ]
+    },
+    {
+      "metrics": {
+        "aspectAccuracy": 0.84,
+        "opinionAspectAccuracy": 0.8571428571428571,
+        "spoilerAccuracy": 0.9,
+        "spoilerPrecision": 1,
+        "spoilerRecall": 1,
+        "mismatchAccuracy": 0.9,
+        "mismatchPrecision": 1,
+        "mismatchRecall": 0.5,
+        "sentimentAccuracy": 0.9,
+        "quotesFound": 0.9333333333333333,
+        "failures": 1,
+        "avgSeconds": 19.178602790000014,
+        "maxSeconds": 20.906473400000017
+      },
+      "reviews": [
+        {
+          "id": "dev-01",
+          "expected": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 18.809717200000012
+        },
+        {
+          "id": "dev-02",
+          "expected": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 3,
+            "found": 3
+          },
+          "seconds": 20.906473400000017
+        },
+        {
+          "id": "dev-03",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": true
+          },
+          "actual": null,
+          "quotes": {
+            "returned": 0,
+            "found": 0
+          },
+          "seconds": 17.544689000000012,
+          "error": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"aspects\",\n      \"acting\"\n    ],\n    \"message\": \"quote must be null exactly when the aspect is not_mentioned\"\n  },\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"aspects\",\n      \"directing\"\n    ],\n    \"message\": \"quote must be null exactly when the aspect is not_mentioned\"\n  }\n]"
+        },
+        {
+          "id": "dev-04",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 1,
+            "found": 1
+          },
+          "seconds": 19.900421899999987
+        },
+        {
+          "id": "dev-05",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "negative",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "negative",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 20.206923100000015
+        },
+        {
+          "id": "dev-06",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 19.415802500000048
+        },
+        {
+          "id": "dev-07",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 0,
+            "found": 0
+          },
+          "seconds": 18.29732400000002
+        },
+        {
+          "id": "dev-08",
+          "expected": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": true
+          },
+          "actual": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": true
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 19.422590599999996
+        },
+        {
+          "id": "dev-09",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 1,
+            "found": 1
+          },
+          "seconds": 18.38677530000004
+        },
+        {
+          "id": "dev-10",
+          "expected": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 1
+          },
+          "seconds": 18.89531089999998
+        }
+      ]
+    },
+    {
+      "metrics": {
+        "aspectAccuracy": 0.9,
+        "opinionAspectAccuracy": 0.8571428571428571,
+        "spoilerAccuracy": 1,
+        "spoilerPrecision": 1,
+        "spoilerRecall": 1,
+        "mismatchAccuracy": 1,
+        "mismatchPrecision": 1,
+        "mismatchRecall": 1,
+        "sentimentAccuracy": 1,
+        "quotesFound": 0.8823529411764706,
+        "failures": 0,
+        "avgSeconds": 18.868471950000018,
+        "maxSeconds": 21.232652500000025
+      },
+      "reviews": [
+        {
+          "id": "dev-01",
+          "expected": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 18.975539900000033
+        },
+        {
+          "id": "dev-02",
+          "expected": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 3,
+            "found": 3
+          },
+          "seconds": 21.232652500000025
+        },
+        {
+          "id": "dev-03",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": true
+          },
+          "actual": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": true
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 17.80969319999998
+        },
+        {
+          "id": "dev-04",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "positive",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": true,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 1,
+            "found": 1
+          },
+          "seconds": 19.26136749999999
+        },
+        {
+          "id": "dev-05",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "negative",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "negative",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 19.12939320000005
+        },
+        {
+          "id": "dev-06",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 1
+          },
+          "seconds": 18.995666399999987
+        },
+        {
+          "id": "dev-07",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 0,
+            "found": 0
+          },
+          "seconds": 18.293148600000016
+        },
+        {
+          "id": "dev-08",
+          "expected": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": true
+          },
+          "actual": {
+            "aspects": {
+              "acting": "positive",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "positive",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "positive",
+            "ratingMismatch": true
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 2
+          },
+          "seconds": 18.891381600000024
+        },
+        {
+          "id": "dev-09",
+          "expected": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "not_mentioned",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "positive"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "mixed",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 1,
+            "found": 1
+          },
+          "seconds": 17.787959900000015
+        },
+        {
+          "id": "dev-10",
+          "expected": {
+            "aspects": {
+              "acting": "negative",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "actual": {
+            "aspects": {
+              "acting": "not_mentioned",
+              "plot": "negative",
+              "directing": "not_mentioned",
+              "cinematography": "not_mentioned",
+              "music": "not_mentioned"
+            },
+            "isSpoiler": false,
+            "overallSentiment": "negative",
+            "ratingMismatch": false
+          },
+          "quotes": {
+            "returned": 2,
+            "found": 1
+          },
+          "seconds": 18.30791670000006
+        }
+      ]
+    }
+  ]
+}
