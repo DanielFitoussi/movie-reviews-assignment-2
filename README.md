@@ -1,6 +1,6 @@
 # Movie Reviews API
 
-A REST API for a movie reviews system. Guests can browse and search movies and read reviews. Logged-in users can write reviews with a rating from 1 to 10 and free text. Admins manage the movies. Each movie shows its average rating and number of reviews.
+A REST API for a movie reviews system. Guests can browse and search movies and read reviews. Logged-in users can write reviews with a rating from 1 to 10 and free text. Admins manage the movies. Each movie shows its average rating and number of reviews. Every review is also analysed automatically in the background: what it says about different aspects of the movie, whether it contains spoilers, and whether the rating contradicts the text.
 
 Built with Node.js, Express 5, TypeScript, MongoDB with Mongoose, JWT authentication, Swagger documentation and Jest tests.
 
@@ -21,7 +21,7 @@ Then edit `.env`:
 
 | Variable | Required | Description |
 |---|---|---|
-| `MONGODB_URI` | Yes | MongoDB connection string, for example `mongodb://localhost:27017/movie-reviews` |
+| `MONGODB_URI` | Yes | MongoDB connection string, for example `mongodb://localhost:27017/movie-reviews-a2` |
 | `JWT_SECRET` | Yes | Secret used to sign the tokens. Use a long random string. |
 | `PORT` | No | Server port. Defaults to `3000`. |
 | `JWT_EXPIRES_IN` | No | How long a token is valid. Defaults to `1d`. |
@@ -118,6 +118,7 @@ src/
   controllers/      request and response handling
   services/         business logic
   analysis/         review analyzers and the background queue
+  llm/              client for the local model (Ollama)
   evaluation/       scoring of the analyzers against labelled reviews
   models/           Mongoose schemas
   middleware/       authentication and error handling
@@ -129,8 +130,12 @@ tests/
   integration/      services with a database
   api/              HTTP requests with a database
   setup/            in-memory database, env, and auth helpers
+evals/
+  data/             labelled reviews for the evaluation (dev and test sets)
+  results/          saved evaluation results
 docs/
   decisions.md      design decisions
+  report.md         comparison of the analyzer versions
 ```
 
 ## Review analysis
@@ -208,6 +213,8 @@ The full list is in [docs/decisions.md](docs/decisions.md).
 ## How it was built
 
 This project was built with [Claude Code](https://claude.com/claude-code), following a plan-first, TDD workflow: for each feature, a plan was written and approved first, then failing tests were written, then the code to make them pass. Each feature was developed on its own branch and merged with a pull request.
+
+I also used Claude (chat) for planning, explanations, reviewing plans and code, and drafting the labelled reviews and the comparison report. I checked the expected answers of all 30 reviews by hand, approved the decisions, and ran the tests and evaluations myself.
 
 ## Demo video
 
