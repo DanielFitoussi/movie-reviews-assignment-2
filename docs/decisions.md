@@ -54,6 +54,8 @@ Decisions about details the assignment left open on purpose.
 - Editing a review runs the analysis again, only if the text or the rating changed. An old analysis would describe text that no longer exists.
 - The model reads the text: aspects, quotes, spoiler and overall sentiment. The code does what can be checked exactly: that each quote appears in the review, whether the rating contradicts the text, and the counts per movie.
 - Each analysis has a status: `pending`, `completed` or `failed`. The movie summary counts only completed analyses and shows how many reviews were analysed.
+- For all versions: an aspect that is named without an opinion counts as `not_mentioned`.
+- A rating mismatch is negative text with a rating of 7 to 10, or positive text with a rating of 1 to 4. Mixed text and ratings 5 and 6 are never marked, because 5 and 6 are the middle of our 1-10 scale, so only clear contradictions are marked. The review and its rating are never changed or blocked.
 - The evaluation set has about 30 reviews, including edge cases, with expected answers checked by hand. Quality matters more than quantity.
 
 ## General

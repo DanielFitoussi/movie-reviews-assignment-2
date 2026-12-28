@@ -24,6 +24,7 @@ Then edit `.env`:
 | `JWT_SECRET` | Yes | Secret used to sign the tokens. Use a long random string. |
 | `PORT` | No | Server port. Defaults to `3000`. |
 | `JWT_EXPIRES_IN` | No | How long a token is valid. Defaults to `1d`. |
+| `ANALYZER_VERSION` | No | Which review analyzer to use. Only `rules` (keywords, no LLM) exists for now. Defaults to `rules`; an unknown value stops the server at startup. |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Only for the seed | The admin account the seed script creates. |
 
 ## Running

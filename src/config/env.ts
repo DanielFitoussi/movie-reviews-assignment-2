@@ -19,4 +19,6 @@ export const env = {
   jwtSecret: required('JWT_SECRET'),
   // How long a token stays valid, e.g. "1d", "12h".
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  // Which review analyzer to use (see src/analysis/analyzer.factory.ts).
+  analyzerVersion: process.env.ANALYZER_VERSION || 'rules',
 };

@@ -1,9 +1,11 @@
+import { createAnalyzer } from './analysis/analyzer.factory';
 import app from './app';
 import { env } from './config/env';
 import { connectDB } from './config/db';
 
 const start = async (): Promise<void> => {
   try {
+    createAnalyzer(env.analyzerVersion); // fail at startup on an unknown ANALYZER_VERSION
     await connectDB(env.mongodbUri);
     app.listen(env.port, () => {
       console.log(`Server listening on ${env.port}`);
