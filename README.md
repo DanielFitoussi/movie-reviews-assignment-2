@@ -218,4 +218,4 @@ I also used Claude (chat) for planning, explanations, reviewing plans and code, 
 
 ## Demo video
 
-[Watch the demo video](https://drive.google.com/file/d/1agtyYB-E52u0EG5JNREUqafzJUxoth-P/view?usp=sharing)
+[Watch the demo video](https://drive.google.com/file/d/1xiMZVajv5z3Xw5zieyVdZxXTOiKUA1QD/view?usp=sharing)
