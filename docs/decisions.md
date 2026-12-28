@@ -59,7 +59,7 @@ Decisions about details the assignment left open on purpose.
 - For all versions: if a quote doesn't appear in the review, it was invented, so that aspect becomes `not_mentioned` with a null quote. The rest of the analysis is kept. The system and the evaluation use the same function.
 - Version B (`llm-basic`) makes exactly one call to the model per review, returning all the fields, with no retry. A retry would double the time of an already slow call, and would hide failures that the evaluation should show. A failed analysis is tried again at the next server start.
 - Version C (`llm-few-shot`) is version B with examples added after the same system message. The model, options, schema, client and validation are the same, so a difference in the scores comes from the examples.
-- We chose few-shot examples and not explicit analysis steps. The mistakes of version B were about applying the definitions, which examples show directly. The model also answers in JSON immediately, so it has no room to write out steps.
+- I chose few-shot examples and not explicit analysis steps. The mistakes of version B were about applying the definitions, which examples show directly. The model also answers in JSON immediately, so it has no room to write out steps.
 - The example reviews are new, not taken from the evaluation set or the seed.
 - At most 3 versions of the version C prompt are tried on `dev.json`, so the prompt isn't fitted to 10 reviews.
 - Version 2 of the version C prompt changed the examples because of mistakes on dev-03, dev-06, dev-09 and dev-10 (for dev-10, version 1 obeyed the request inside the review, so an example with a request was added). These four reviews are no longer independent evidence: a better score on them doesn't show that the prompt works better on new reviews.
@@ -70,7 +70,7 @@ Decisions about details the assignment left open on purpose.
 - Model options: temperature 0.1 so the same review gets about the same answer, `num_ctx` 8192 to fit the prompt and a long review, `num_predict` 1024, which is enough for the JSON answer and stops a model that keeps writing.
 - Each analysis saves the analyzer version, the model and the prompt version (the last two are absent for `rules`). At server start, completed analyses that differ from the current ones are set to `pending` before the server listens, so a movie summary never mixes versions, and are then analysed again.
 - A change of the prompt text must also change its version number, or old analyses are kept.
-- A rating mismatch is negative text with a rating of 7 to 10, or positive text with a rating of 1 to 4. Mixed text and ratings 5 and 6 are never marked, because 5 and 6 are the middle of our 1-10 scale, so only clear contradictions are marked. The review and its rating are never changed or blocked.
+- A rating mismatch is negative text with a rating of 7 to 10, or positive text with a rating of 1 to 4. Mixed text and ratings 5 and 6 are never marked, because 5 and 6 are the middle of the 1-10 scale, so only clear contradictions are marked. The review and its rating are never changed or blocked.
 - Unfinished analyses (pending, failed, or missing in old data) run again at server start, so a crash or an unavailable model doesn't leave reviews without an analysis. A failed analysis is not retried on a timer: only at server start or when the review is edited.
 - One analysis at a time, because the local model runs on the CPU. The queue is in memory to keep it simple; the server start rule covers a crash. A review can be queued twice (two quick edits), so a job is skipped if the analysis is already completed.
 - A result is saved only if the review still has the text and rating that were analysed, so an old result never describes an edited or deleted review.
@@ -101,8 +101,8 @@ Decisions about details the assignment left open on purpose.
 - The prompts are final: `llm-basic` is prompt version 1 and `llm-few-shot` is prompt version 2. They won't change after the test results are seen.
 - Each LLM version runs 5 times on the test set. `rules` runs once, because it always gives the same answer.
 - A version is good enough for the system if, on average, the accuracy on aspects with an opinion is at least 75%, spoiler recall is at least 80%, and at most 5% of the analyses fail (1 of 20 reviews per run).
-- `llm-few-shot` is preferred over `llm-basic` only if it is better by more than 5 percentage points on aspects with an opinion. Otherwise we choose `llm-basic`, which has a shorter prompt and is faster.
-- If only one version is good enough, we choose that one. If none is, the report says that no version is ready for production, and what is missing.
+- `llm-few-shot` is preferred over `llm-basic` only if it is better by more than 5 percentage points on aspects with an opinion. Otherwise I choose `llm-basic`, which has a shorter prompt and is faster.
+- If only one version is good enough, I choose that one. If none is, the report says that no version is ready for production, and what is missing.
 - These numbers were chosen after seeing the dev results, but before seeing any test result.
 - The third prompt version was not used. On dev (3 runs each) both LLM versions scored about the same and shared most mistakes, so another round would mostly fit the prompt to those 10 reviews.
 
