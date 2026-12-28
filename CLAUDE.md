@@ -28,6 +28,8 @@ Design decisions are documented in 'docs/decisions.md' . Read it before working 
 
 The project skeleton is in place: TypeScript, an Express server with `GET /health`, a MongoDB connection through Mongoose, and Jest tests. Movies are done (CRUD + search; writes are admin only). Users and JWT authentication are done (register, login, `authenticate`/`requireAdmin` middleware). Reviews are done (CRUD, movie stats, cascade delete). Swagger documentation is done (`GET /api-docs`). The seed script is done (`npm run seed`). Linting isn't set up yet.
 
+Assignment 2 (automatic review analysis with a local LLM through Ollama) is in progress in this repo. Its decisions are in `docs/decisions.md`, under "Review analysis (assignment 2)".
+
 - The code is TypeScript, written with `import`/`export` and compiled as CommonJS (`"type": "commonjs"`, `module: commonjs` in `tsconfig.json`).
 - TypeScript is pinned to `^6`. TypeScript 7 (the native compiler) doesn't expose the JS compiler API that `ts-jest` needs, so don't upgrade it until `ts-jest` supports it.
 - There's no build or start script yet. `npm run dev` runs the TypeScript directly with `tsx`.
@@ -70,7 +72,7 @@ The project skeleton is in place: TypeScript, an Express server with `GET /healt
 ## Work rules
 
 - Before every task, present a plan and wait for my approval. 
-- Before any commit, ask for my approval. 
-- Start each new task on a new branch. 
+- I start each new task on a new branch. 
+- I run all git commands that change the repo (branches, commits, push) myself. You may run read-only ones like git status and git diff.
 - After each change, explain simply what you did and why. I am a student and I want to understand the code.
 - Don't add anything I didn't ask for. 

@@ -46,6 +46,16 @@ Decisions about details the assignment left open on purpose.
 - `GET /movies/:id/reviews` is public, lists newest first, and shows each author's username.
 - Only the author can edit a review (not even an admin). Only `rating` and `text` can be changed.
 
+## Review analysis (assignment 2)
+
+- The rating scale stays 1 to 10, as in assignment 1. A 9 or 10 on a review that is all complaints is a mismatch.
+- The model is `qwen2.5:7b`, running locally in Ollama. It fits a laptop without a dedicated GPU. Reviews are in English.
+- The analysis runs in the background, after the review is saved. A local model needs many seconds per review, and the review must be saved even if the model is unavailable.
+- Editing a review runs the analysis again, only if the text or the rating changed. An old analysis would describe text that no longer exists.
+- The model reads the text: aspects, quotes, spoiler and overall sentiment. The code does what can be checked exactly: that each quote appears in the review, whether the rating contradicts the text, and the counts per movie.
+- Each analysis has a status: `pending`, `completed` or `failed`. The movie summary counts only completed analyses and shows how many reviews were analysed.
+- The evaluation set has about 30 reviews, including edge cases, with expected answers checked by hand. Quality matters more than quantity.
+
 ## General
 
 - All models use `timestamps: true`, which adds `createdAt` and `updatedAt`.
